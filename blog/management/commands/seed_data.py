@@ -183,14 +183,11 @@ class Command(BaseCommand):
             author = random.choice(users)
             post = random.choice(posts)
             
-            Comment.objects.get_or_create(
-                id=f'{post.id}-comment-{i}',
-                defaults={
-                    'post': post,
-                    'author': author,
-                    'content': fake.sentence(nb_words=20),
-                    'is_approved': True,
-                }
+            Comment.objects.create(
+                post=post,
+                author=author,
+                content=fake.sentence(nb_words=20),
+                is_approved=True,
             )
         
         self.stdout.write(self.style.SUCCESS(f'  ✓ Created {num_comments} comments'))
@@ -203,7 +200,7 @@ class Command(BaseCommand):
             num_views = random.randint(10, 200)
             for _ in range(num_views):
                 user = random.choice(users)
-                UserInteraction.objects.get_or_create(
+                UserInteraction.objects.create(
                     user=user,
                     post=post,
                     interaction_type='view',
@@ -214,11 +211,14 @@ class Command(BaseCommand):
             num_likes = random.randint(5, 50)
             for _ in range(num_likes):
                 user = random.choice(users)
-                UserInteraction.objects.get_or_create(
-                    user=user,
-                    post=post,
-                    interaction_type='like',
-                )
+                try:
+                    UserInteraction.objects.create(
+                        user=user,
+                        post=post,
+                        interaction_type='like',
+                    )
+                except:
+                    pass  # Skip duplicates
             
             interactions_created += num_views + num_likes
         
