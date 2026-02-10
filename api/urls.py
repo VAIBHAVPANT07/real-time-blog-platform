@@ -3,7 +3,8 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     BlogPostViewSet, CommentViewSet, CategoryViewSet, TagViewSet,
     UserProfileViewSet, DailyAnalyticsViewSet, CategoryAnalyticsViewSet,
-    PostAnalyticsViewSet, UserEngagementMetricsViewSet, ActivityLogViewSet
+    PostAnalyticsViewSet, UserEngagementMetricsViewSet, ActivityLogViewSet,
+    UserRecommendationViewSet
 )
 
 router = DefaultRouter()
@@ -17,6 +18,7 @@ router.register(r'analytics/categories', CategoryAnalyticsViewSet, basename='cat
 router.register(r'analytics/posts', PostAnalyticsViewSet, basename='post-analytics')
 router.register(r'analytics/users', UserEngagementMetricsViewSet, basename='user-engagement')
 router.register(r'activity-logs', ActivityLogViewSet, basename='activity-log')
+router.register(r'recommendations', UserRecommendationViewSet, basename='recommendation')
 
 urlpatterns = [
     path('', include(router.urls)),

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Blog Posts - Blog Platform{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --bg-dark: #0d1117;
+        --bg-dark-secondary: #161b22;
+        --text-primary: #e6edf3;
+        --text-secondary: #8b949e;
+        --accent: #58a6ff;
+        --accent-hover: #79c0ff;
+        --border-color: #30363d;
+    }
+    
+    .header-section h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .header-section p {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+    }
+    
+    .search-filter-section {
+        background-color: var(--bg-dark-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    .search-box {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .search-box input {
+        flex: 1;
+        background-color: var(--bg-dark);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.8rem 1rem;
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .search-box input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+    }
+    
+    .search-box input::placeholder {
+        color: var(--text-secondary);
+    }
+    
+    .search-btn {
+        background-color: var(--accent);
+        color: var(--bg-dark);
+        border: none;
+        border-radius: 8px;
+        padding: 0.8rem 2rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .search-btn:hover {
+        background-color: var(--accent-hover);
+        transform: translateY(-2px);
+    }
+    
+    .filter-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        display: block;
+    }
+    
+    .category-tags {
+        display: flex;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+    }
+    
+    .tag {
+        display: inline-block;
+        background-color: rgba(88, 166, 255, 0.15);
+        color: var(--accent);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(88, 166, 255, 0.3);
+        cursor: pointer;
+    }
+    
+    .tag:hover {
+        background-color: rgba(88, 166, 255, 0.3);
+        border-color: var(--accent);
+    }
+    
+    /* Posts Grid */
+    .posts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;\n    }\n    \n    .post-card {\n        background-color: var(--bg-dark-secondary);\n        border: 1px solid var(--border-color);\n        border-radius: 12px;\n        overflow: hidden;\n        transition: all 0.3s ease;\n        display: flex;\n        flex-direction: column;\n    }\n    \n    .post-card:hover {\n        border-color: var(--accent);\n        transform: translateY(-8px);\n        box-shadow: 0 15px 40px rgba(88, 166, 255, 0.15);\n    }\n    \n    .post-image {\n        width: 100%;\n        height: 200px;\n        overflow: hidden;\n        background-color: linear-gradient(135deg, rgba(88, 166, 255, 0.1), rgba(88, 166, 255, 0.05));\n        display: flex;\n        align-items: center;\n        justify-content: center;\n    }\n    \n    .post-image img {\n        width: 100%;\n        height: 100%;\n        object-fit: cover;\n        transition: transform 0.3s ease;\n    }\n    \n    .post-card:hover .post-image img {\n        transform: scale(1.05);\n    }\n    \n    .post-content {\n        padding: 1.5rem;\n        flex: 1;\n        display: flex;\n        flex-direction: column;\n    }\n    \n    .category-badge {\n        display: inline-block;\n        background-color: rgba(88, 166, 255, 0.15);\n        color: var(--accent);\n        padding: 0.3rem 0.8rem;\n        border-radius: 20px;\n        font-size: 0.8rem;\n        font-weight: 600;\n        margin-bottom: 1rem;\n        width: fit-content;\n    }\n    \n    .post-card h3 {\n        font-size: 1.3rem;\n        font-weight: 700;\n        margin-bottom: 0.8rem;\n        color: var(--text-primary);\n        line-height: 1.4;\n    }\n    \n    .post-card h3 a {\n        color: var(--text-primary);\n        text-decoration: none;\n        transition: color 0.3s ease;\n    }\n    \n    .post-card h3 a:hover {\n        color: var(--accent);\n    }\n    \n    .excerpt {\n        color: var(--text-secondary);\n        font-size: 0.95rem;\n        margin-bottom: 1rem;\n        flex: 1;\n    }\n    \n    .post-meta {\n        display: flex;\n        flex-wrap: wrap;\n        gap: 1rem;\n        color: var(--text-secondary);\n        font-size: 0.85rem;\n        border-top: 1px solid var(--border-color);\n        padding-top: 1rem;\n        margin-bottom: 1rem;\n    }\n    \n    .post-meta span {\n        display: flex;\n        align-items: center;\n        gap: 0.4rem;\n    }\n    \n    .post-tags {\n        display: flex;\n        gap: 0.5rem;\n        flex-wrap: wrap;\n        margin-bottom: 1rem;\n    }\n    \n    .tag-badge {\n        background-color: var(--border-color);\n        color: var(--text-secondary);\n        padding: 0.3rem 0.6rem;\n        border-radius: 4px;\n        font-size: 0.8rem;\n    }\n    \n    .post-actions {\n        display: flex;\n        gap: 0.8rem;\n    }\n    \n    .read-btn, .like-btn {\n        flex: 1;\n        padding: 0.7rem 1rem;\n        border-radius: 8px;\n        border: none;\n        font-weight: 600;\n        cursor: pointer;\n        transition: all 0.3s ease;\n        font-size: 0.9rem;\n    }\n    \n    .read-btn {\n        background-color: var(--accent);\n        color: var(--bg-dark);\n    }\n    \n    .read-btn:hover {\n        background-color: var(--accent-hover);\n        transform: translateY(-2px);\n    }\n    \n    .like-btn {\n        background-color: var(--border-color);\n        color: var(--text-primary);\n    }\n    \n    .like-btn:hover {\n        background-color: rgba(88, 166, 255, 0.2);\n        color: var(--accent);\n    }\n    \n    .no-posts {\n        grid-column: 1 / -1;\n        text-align: center;\n        padding: 3rem;\n        background-color: var(--bg-dark-secondary);\n        border-radius: 12px;\n        border: 1px solid var(--border-color);\n    }\n    \n    .no-posts p {\n        font-size: 1.1rem;\n        color: var(--text-secondary);\n    }\n    \n    /* Pagination */\n    .pagination {\n        display: flex;\n        justify-content: center;\n        gap: 0.5rem;\n        margin-bottom: 3rem;\n        flex-wrap: wrap;\n    }\n    \n    .pagination a, .pagination span {\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        width: 40px;\n        height: 40px;\n        border: 1px solid var(--border-color);\n        border-radius: 6px;\n        text-decoration: none;\n        color: var(--text-secondary);\n        font-weight: 600;\n        transition: all 0.3s ease;\n    }\n    \n    .pagination a:hover {\n        border-color: var(--accent);\n        color: var(--accent);\n        background-color: rgba(88, 166, 255, 0.1);\n    }\n    \n    .pagination .active {\n        background-color: var(--accent);\n        color: var(--bg-dark);\n        border-color: var(--accent);\n    }\n</style>\n\n<div class=\"header-section\" style=\"margin-bottom: 3rem;\">\n    <h1>Explore Stories</h1>\n    <p>Discover amazing content from our community</p>\n</div>\n\n<!-- Search and Filter -->\n<div class=\"search-filter-section\">\n    <div class=\"search-box\">\n        <form style=\"display: flex; gap: 1rem; width: 100%;\" method=\"get\">\n            <input type=\"text\" name=\"search\" placeholder=\"Search stories by title or keyword...\" value=\"{{ request.GET.search }}\" style=\"flex: 1;\">\n            <button type=\"submit\" class=\"search-btn\"><i class=\"fas fa-search\"></i> Search</button>\n        </form>\n    </div>\n    \n    <label class=\"filter-label\"><i class=\"fas fa-filter\"></i> Filter by Category</label>\n    <div class=\"category-tags\">\n        <a href=\"/blog/\" class=\"tag\">All Categories</a>\n        {% for category in categories %}\n        <a href=\"?category={{ category.id }}\" class=\"tag\">{{ category.name }}</a>\n        {% endfor %}\n    </div>\n</div>\n\n<!-- Posts Grid -->\n<div class=\"posts-grid\">\n    {% for post in posts %}\n    <article class=\"post-card\">\n        <div class=\"post-image\">\n            {% if post.featured_image %}\n                <img src=\"{{ post.featured_image.url }}\" alt=\"{{ post.title }}\">\n            {% else %}\n                <i class=\"fas fa-image\" style=\"font-size: 3rem; color: var(--text-secondary);\"></i>\n            {% endif %}\n        </div>\n        <div class=\"post-content\">\n            <span class=\"category-badge\">{{ post.category.name }}</span>\n            <h3><a href=\"/blog/{{ post.slug }}/\">{{ post.title }}</a></h3>\n            <p class=\"excerpt\">{{ post.excerpt }}</p>\n            \n            <div class=\"post-tags\">\n                {% for tag in post.tags.all %}\n                <span class=\"tag-badge\">#{{ tag.name }}</span>\n                {% endfor %}\n            </div>\n            \n            <div class=\"post-meta\">\n                <span><i class=\"fas fa-user\"></i> {{ post.author.username }}</span>\n                <span><i class=\"fas fa-eye\"></i> {{ post.views_count }}</span>\n                <span><i class=\"fas fa-heart\"></i> {{ post.likes_count }}</span>\n                <span><i class=\"fas fa-comment\"></i> {{ post.comments_count }}</span>\n            </div>\n            \n            <div class=\"post-actions\">\n                <a href=\"/blog/{{ post.slug }}/\" class=\"read-btn\"><i class=\"fas fa-book-open\"></i> Read</a>\n                <button class=\"like-btn\" onclick=\"likePost('{{ post.id }}')\"><i class=\"fas fa-thumbs-up\"></i> Like</button>\n            </div>\n        </div>\n    </article>\n    {% empty %}\n    <div class=\"no-posts\">\n        <i class=\"fas fa-inbox\" style=\"font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem; display: block;\"></i>\n        <p>No stories found. Try adjusting your search or filters.</p>\n    </div>\n    {% endfor %}\n</div>\n\n<!-- Pagination -->\n{% if page_obj.has_other_pages %}\n<div class=\"pagination\">\n    {% if page_obj.has_previous %}\n    <a href=\"?page=1\"><i class=\"fas fa-chevron-left\"></i></a>\n    {% endif %}\n    \n    {% for num in page_obj.paginator.page_range %}\n        {% if page_obj.number == num %}\n        <span class=\"active\">{{ num }}</span>\n        {% else %}\n        <a href=\"?page={{ num }}\">{{ num }}</a>\n        {% endif %}\n    {% endfor %}\n    \n    {% if page_obj.has_next %}\n    <a href=\"?page={{ page_obj.next_page_number }}\"><i class=\"fas fa-chevron-right\"></i></a>\n    {% endif %}\n</div>\n{% endif %}\n\n<script>\nfunction likePost(postId) {\n    fetch(`/api/blog-posts/${postId}/like/`, {\n        method: 'POST',\n        headers: {\n            'Content-Type': 'application/json',\n            'X-CSRFToken': getCookie('csrftoken')\n        }\n    })\n    .then(response => response.json())\n    .then(data => {\n        showToast('Post liked! ❤️');\n        location.reload();\n    })\n    .catch(error => {\n        console.error('Error:', error);\n        showToast('Error liking post', 'error');\n    });\n}\n\nfunction getCookie(name) {\n    let cookieValue = null;\n    if (document.cookie && document.cookie !== '') {\n        const cookies = document.cookie.split(';');\n        for (let i = 0; i < cookies.length; i++) {\n            const cookie = cookies[i].trim();\n            if (cookie.substring(0, name.length + 1) === (name + '=')) {\n                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));\n                break;\n            }\n        }\n    }\n    return cookieValue;\n}\n</script>\n{% endblock %}

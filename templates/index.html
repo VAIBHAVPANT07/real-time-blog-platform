@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home - Blog Platform{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --bg-dark: #0d1117;
+        --bg-dark-secondary: #161b22;
+        --text-primary: #e6edf3;
+        --text-secondary: #8b949e;
+        --accent: #58a6ff;
+        --accent-hover: #79c0ff;
+        --border-color: #30363d;
+    }
+    
+    /* Hero Section */
+    .hero {
+        background: linear-gradient(135deg, var(--bg-dark-secondary) 0%, var(--bg-dark) 100%);
+        border-bottom: 1px solid var(--border-color);
+        padding: 6rem 2rem;
+        text-align: center;
+        min-height: 500px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .hero h1 {
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        letter-spacing: -1px;
+        color: var(--text-primary);
+    }
+    
+    .hero p {
+        font-size: 1.3rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+        max-width: 600px;
+    }
+    
+    .cta-button {
+        display: inline-block;
+        padding: 1rem 2.5rem;
+        background-color: var(--accent);
+        color: var(--bg-dark) !important;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 2px solid var(--accent);
+        cursor: pointer;
+    }
+    
+    .cta-button:hover {
+        background-color: var(--accent-hover);
+        border-color: var(--accent-hover);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(88, 166, 255, 0.3);
+    }
+    
+    /* Sections */
+    section {
+        padding: 4rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    section h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 2.5rem;
+        color: var(--text-primary);
+        letter-spacing: -0.5px;
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+    }
+    
+    .stat-card {
+        background-color: var(--bg-dark-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(88, 166, 255, 0.1);
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem;
+        color: var(--accent);
+        margin-bottom: 1rem;
+    }
+    
+    .stat-card h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0.5rem 0;
+    }
+    
+    .stat-card p {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+    
+    /* Posts Grid */
+    .posts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2rem;
+    }
+    
+    .post-card {
+        background-color: var(--bg-dark-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    
+    .post-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-8px);
+        box-shadow: 0 15px 40px rgba(88, 166, 255, 0.15);
+    }
+    
+    .post-image {
+        width: 100%;
+        height: 200px;
+        overflow: hidden;
+        background-color: var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .post-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .post-card:hover .post-image img {
+        transform: scale(1.05);
+    }
+    
+    .image-placeholder {
+        font-size: 3rem;
+        color: var(--text-secondary);
+    }
+    
+    .post-content {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .category-badge {
+        display: inline-block;
+        background-color: rgba(88, 166, 255, 0.15);
+        color: var(--accent);
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        width: fit-content;
+    }
+    
+    .post-card h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 0.8rem;
+        color: var(--text-primary);
+        line-height: 1.4;
+    }
+    
+    .post-card h3 a {
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+    
+    .post-card h3 a:hover {
+        color: var(--accent);
+    }
+    
+    .excerpt {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+        flex: 1;
+    }
+    
+    .post-meta {
+        display: flex;
+        gap: 1.5rem;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        border-top: 1px solid var(--border-color);
+        padding-top: 1rem;
+    }
+    
+    .post-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    /* Categories Grid */
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .category-card {
+        background: linear-gradient(135deg, rgba(88, 166, 255, 0.1), rgba(88, 166, 255, 0.05));
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 2rem;
+        text-decoration: none;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+    
+    .category-card:hover {
+        background: linear-gradient(135deg, rgba(88, 166, 255, 0.2), rgba(88, 166, 255, 0.1));
+        border-color: var(--accent);
+        transform: translateY(-5px);
+    }
+    
+    .category-card h3 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .category-card p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+    
+    /* Authors Grid */
+    .authors-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+    }
+    
+    .author-card {
+        background-color: var(--bg-dark-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .author-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-5px);
+    }
+    
+    .author-avatar {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--accent), #79c0ff);
+        border-radius: 50%;
+        margin: 0 auto 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--bg-dark);
+        font-weight: 700;
+        font-size: 2rem;
+    }
+    
+    .author-card h4 {
+        font-size: 1.2rem;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .author-card p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin: 0.3rem 0;
+    }
+    
+    .cta-section {
+        background: linear-gradient(135deg, rgba(88, 166, 255, 0.1), rgba(88, 166, 255, 0.05));
+        border: 1px solid var(--accent);
+        border-radius: 12px;
+        padding: 3rem 2rem;
+        text-align: center;
+    }
+    
+    .cta-section h2 {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<!-- Hero Section -->
+<div class="hero">
+    <h1>Discover Great Stories</h1>
+    <p>Explore insights, perspectives, and ideas from talented writers</p>
+    <a href="/blog/" class="cta-button">Start Reading</a>
+</div>
+
+<!-- Stats Section -->
+<section>
+    <h2>Community Impact</h2>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-book"></i></div>
+            <h3>{{ total_posts }}</h3>
+            <p>Stories Published</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <h3>{{ total_users }}</h3>
+            <p>Writers</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-comments"></i></div>
+            <h3>{{ total_comments }}</h3>
+            <p>Conversations</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-eye"></i></div>
+            <h3>{{ total_views }}</h3>
+            <p>Views</p>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Posts -->
+<section>
+    <h2>Featured Stories</h2>
+    <div class="posts-grid">
+        {% for post in featured_posts %}
+        <article class="post-card">
+            <div class="post-image">
+                {% if post.featured_image %}
+                    <img src="{{ post.featured_image.url }}" alt="{{ post.title }}">
+                {% else %}
+                    <div class="image-placeholder"><i class="fas fa-image"></i></div>
+                {% endif %}
+            </div>
+            <div class="post-content">
+                <span class="category-badge">{{ post.category }}</span>
+                <h3><a href="/blog/{{ post.slug }}/">{{ post.title }}</a></h3>
+                <p class="excerpt">{{ post.excerpt }}</p>
+                <div class="post-meta">
+                    <span><i class="fas fa-eye"></i> {{ post.views_count }}</span>
+                    <span><i class="fas fa-heart"></i> {{ post.likes_count }}</span>
+                    <span><i class="fas fa-comment"></i> {{ post.comments_count }}</span>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Categories -->
+<section>
+    <h2>Explore Topics</h2>
+    <div class="categories-grid">
+        {% for category in categories %}
+        <a href="/blog/?category={{ category.id }}" class="category-card">
+            <h3>{{ category.name }}</h3>
+            <p>Read stories</p>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Top Authors -->
+<section>
+    <h2>Top Authors</h2>
+    <div class="authors-grid">
+        {% for author in top_authors %}
+        <div class="author-card">
+            <div class="author-avatar">{{ author.username|first|upper }}</div>
+            <h4>{{ author.username }}</h4>
+            <p><strong>{{ author.email }}</strong></p>
+            <p>{{ author.blog_posts.count }} posts</p>
+            <a href="/blog/?author={{ author.username }}" class="cta-button" style="margin-top: 1rem; display: block; padding: 0.7rem 1.5rem; font-size: 0.9rem;">View Posts</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section>
+    <div class="cta-section">
+        <h2>Ready to Explore?</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Start reading amazing content from our community</p>
+        <a href="/blog/" class="cta-button">Explore All Stories</a>
+    </div>
+</section>
+{% endblock %}

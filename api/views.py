@@ -6,10 +6,11 @@ from django.shortcuts import get_object_or_404
 from django.db.models import Count, Q, F, Sum, Avg
 from django.utils import timezone
 from datetime import timedelta
+from blog.recommendations import RecommendationEngine
 
 from blog.models import (
     BlogPost, Comment, UserInteraction, ActivityLog, 
-    Category, Tag, UserProfile
+    Category, Tag, UserProfile, UserRecommendation
 )
 from analytics.models import (
     DailyAnalytics, CategoryAnalytics, PostAnalytics,
@@ -22,7 +23,8 @@ from .serializers import (
     UserInteractionSerializer, ActivityLogSerializer, CategorySerializer,
     TagSerializer, UserSerializer, UserProfileSerializer,
     DailyAnalyticsSerializer, CategoryAnalyticsSerializer,
-    PostAnalyticsSerializer, UserEngagementMetricsSerializer
+    PostAnalyticsSerializer, UserEngagementMetricsSerializer,
+    UserRecommendationSerializer
 )
 
 
@@ -406,5 +408,130 @@ class ActivityLogViewSet(viewsets.ReadOnlyModelViewSet):
             return self.get_paginated_response(serializer.data)
         
         serializer = self.get_serializer(activities, many=True)
+        return Response(serializer.data)
+
+
+class UserRecommendationViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    ViewSet for personalized post recommendations
+    
+    Uses an intelligent recommendation engine that combines:
+    - Collaborative filtering (similar user behavior)
+    - Content-based filtering (category/tag similarity)
+    - Trending analysis (popular posts)
+    - Author engagement (favorite authors)
+    """
+    serializer_class = UserRecommendationSerializer
+    pagination_class = StandardResultsSetPagination
+    
+    def get_queryset(self):
+        """Get recommendations for the current user"""
+        user_id = self.request.query_params.get('user_id')
+        
+        if not user_id:
+            # Return recommendations for authenticated user
+            if self.request.user.is_authenticated:
+                return UserRecommendation.objects.filter(
+                    user=self.request.user
+                ).select_related('post', 'post__author', 'post__category').order_by(
+                    '-relevance_score'
+                )
+            return UserRecommendation.objects.none()
+        
+        # Allow filtering by user_id if specified
+        return UserRecommendation.objects.filter(
+            user_id=user_id
+        ).select_related('post', 'post__author', 'post__category').order_by(
+            '-relevance_score'
+        )
+    
+    @action(detail=False, methods=['get'])
+    def my_recommendations(self, request):
+        """Get personalized recommendations for current user"""
+        if not request.user.is_authenticated:
+            return Response(
+                {'error': 'User must be authenticated'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+        
+        limit = int(request.query_params.get('limit', 5))
+        recommendations = UserRecommendation.objects.filter(
+            user=request.user
+        ).select_related('post', 'post__author', 'post__category').order_by(
+            '-relevance_score'
+        )[:limit]
+        
+        serializer = self.get_serializer(recommendations, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['post'])
+    def generate(self, request):
+        """
+        Generate or refresh recommendations for current user
+        
+        Uses the intelligent recommendation engine to calculate
+        personalized post suggestions based on interaction history.
+        """
+        if not request.user.is_authenticated:
+            return Response(
+                {'error': 'User must be authenticated'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+        
+        limit = int(request.data.get('limit', 10))
+        
+        try:
+            engine = RecommendationEngine(request.user)
+            recommendations = engine.generate_recommendations(limit=limit)
+            
+            if not recommendations:
+                return Response({
+                    'message': 'No recommendations available',
+                    'recommendations': []
+                }, status=status.HTTP_200_OK)
+            
+            # Save recommendations to database
+            created_count = 0
+            for post, score, reason in recommendations:
+                _, created = UserRecommendation.objects.update_or_create(
+                    user=request.user,
+                    post=post,
+                    defaults={
+                        'relevance_score': score,
+                        'reason': reason,
+                    }
+                )
+                if created:
+                    created_count += 1
+            
+            # Return the saved recommendations
+            saved_recommendations = UserRecommendation.objects.filter(
+                user=request.user
+            ).select_related('post', 'post__author', 'post__category').order_by(
+                '-relevance_score'
+            )[:limit]
+            
+            serializer = self.get_serializer(saved_recommendations, many=True)
+            return Response({
+                'message': f'Generated {created_count} new recommendations',
+                'total_recommendations': len(recommendations),
+                'recommendations': serializer.data
+            })
+        
+        except Exception as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+    
+    @action(detail=True, methods=['post'])
+    def mark_clicked(self, request, pk=None):
+        """Mark a recommendation as clicked"""
+        recommendation = self.get_object()
+        recommendation.clicked = True
+        recommendation.clicked_at = timezone.now()
+        recommendation.save()
+        
+        serializer = self.get_serializer(recommendation)
         return Response(serializer.data)
 

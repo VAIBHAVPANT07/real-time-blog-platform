@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import (
     BlogPost, Comment, UserInteraction, ActivityLog, 
-    Category, Tag, UserProfile
+    Category, Tag, UserProfile, UserRecommendation
 )
 
 
@@ -114,4 +114,30 @@ class UserProfileAdmin(admin.ModelAdmin):
     list_display = ('user', 'total_posts', 'total_followers', 'created_at')
     search_fields = ('user__username', 'user__email')
     readonly_fields = ('created_at', 'updated_at')
+
+
+@admin.register(UserRecommendation)
+class UserRecommendationAdmin(admin.ModelAdmin):
+    list_display = ('user', 'post', 'relevance_score', 'reason', 'clicked', 'created_at')
+    list_filter = ('reason', 'clicked', 'created_at')
+    search_fields = ('user__username', 'post__title')
+    readonly_fields = ('created_at', 'updated_at')
+    
+    fieldsets = (
+        ('Recommendation Details', {
+            'fields': ('user', 'post', 'reason')
+        }),
+        ('Scoring & Engagement', {
+            'fields': ('relevance_score', 'clicked', 'clicked_at')
+        }),
+        ('Metadata', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    def get_readonly_fields(self, request, obj=None):
+        if obj:  # Editing an existing object
+            return self.readonly_fields + ['clicked_at']
+        return self.readonly_fields
 

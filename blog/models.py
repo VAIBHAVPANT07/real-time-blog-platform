@@ -184,3 +184,42 @@ class UserProfile(models.Model):
     
     def __str__(self):
         return f"{self.user.username} Profile"
+
+
+class UserRecommendation(models.Model):
+    """Personalized post recommendations for users based on interaction patterns"""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='recommendations')
+    post = models.ForeignKey(BlogPost, on_delete=models.CASCADE, related_name='recommended_to_users')
+    
+    # Recommendation score and metadata
+    relevance_score = models.FloatField(default=0.0)  # 0-100 score
+    reason = models.CharField(
+        max_length=50,
+        choices=[
+            ('similar_category', 'Similar Category'),
+            ('author_engagement', 'Author You Engage With'),
+            ('trending', 'Trending Content'),
+            ('tag_match', 'Tag Match'),
+            ('collaborative', 'Users Like You Enjoyed This'),
+        ],
+        default='collaborative'
+    )
+    
+    # Tracking
+    clicked = models.BooleanField(default=False)
+    clicked_at = models.DateTimeField(null=True, blank=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        unique_together = ('user', 'post')
+        ordering = ['-relevance_score']
+        indexes = [
+            models.Index(fields=['user', '-relevance_score']),
+            models.Index(fields=['created_at']),
+        ]
+    
+    def __str__(self):
+        return f"Recommendation: {self.post.title} for {self.user.username} ({self.relevance_score})"

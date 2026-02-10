@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth.models import User
 from blog.models import (
     BlogPost, Comment, UserInteraction, ActivityLog, 
-    Category, Tag, UserProfile
+    Category, Tag, UserProfile, UserRecommendation
 )
 from analytics.models import (
     DailyAnalytics, CategoryAnalytics, PostAnalytics, 
@@ -175,3 +175,17 @@ class UserEngagementMetricsSerializer(serializers.ModelSerializer):
             'favorite_categories', 'last_activity_at', 'engagement_score',
             'created_at', 'updated_at'
         ]
+
+
+class UserRecommendationSerializer(serializers.ModelSerializer):
+    """Serializer for personalized post recommendations"""
+    post = BlogPostListSerializer(read_only=True)
+    reason_display = serializers.CharField(source='get_reason_display', read_only=True)
+    
+    class Meta:
+        model = UserRecommendation
+        fields = [
+            'id', 'post', 'relevance_score', 'reason', 'reason_display',
+            'clicked', 'clicked_at', 'created_at', 'updated_at'
+        ]
+        read_only_fields = ['id', 'clicked', 'clicked_at', 'created_at', 'updated_at']
