@@ -4,31 +4,179 @@
 {% block title %}Dashboard - Blog Platform{% endblock %}
 
 {% block content %}
-<h1 style="margin-bottom: 2rem;">📊 Analytics Dashboard</h1>
+
+<div class="hero-section">
+    <h1>📊 Analytics Dashboard</h1>
+    <p>View your platform performance and insights</p>
+</div>
 
 <!-- Overview Stats -->
-<div class="analytics-dashboard" style="margin-bottom: 3rem;">
+<div class="analytics-dashboard">
     <div class="stat-card">
-        <div style="font-size: 2rem; margin-bottom: 0.5rem;">👁️</div>
+        <div>👁️</div>
         <div class="stat-value">{{ analytics.total_views }}</div>
-        <div class="stat-label">Total Views (30 days)</div>
+        <div class="stat-label">Total Views</div>
     </div>
     <div class="stat-card success">
-        <div style="font-size: 2rem; margin-bottom: 0.5rem;">❤️</div>
+        <div>❤️</div>
         <div class="stat-value">{{ analytics.total_likes }}</div>
-        <div class="stat-label">Total Likes (30 days)</div>
+        <div class="stat-label">Total Likes</div>
     </div>
-    <div class="stat-card danger">
-        <div style="font-size: 2rem; margin-bottom: 0.5rem;">💬</div>
+    <div class="stat-card">
+        <div>💬</div>
         <div class="stat-value">{{ analytics.total_comments }}</div>
-        <div class="stat-label">Total Comments (30 days)</div>
+        <div class="stat-label">Total Comments</div>
     </div>
-    <div class="stat-card warning">
-        <div style="font-size: 2rem; margin-bottom: 0.5rem;">👤</div>
+    <div class="stat-card">
+        <div>👤</div>
         <div class="stat-value">{{ analytics.new_users }}</div>
-        <div class="stat-label">New Users (30 days)</div>
+        <div class="stat-label">New Users</div>
     </div>
 </div>
+
+<!-- Charts Grid -->
+<div class="grid grid-2">
+    <!-- Views Chart -->
+    <div class="chart-container">
+        <h3 class="chart-title">📈 Views Trend</h3>
+        <canvas id="viewsChart" style="max-height: 280px;"></canvas>
+    </div>
+
+    <!-- Engagement Chart -->
+    <div class="chart-container">
+        <h3 class="chart-title">💬 Engagement Mix</h3>
+        <canvas id="engagementChart" style="max-height: 280px;"></canvas>
+    </div>
+</div>
+
+<!-- Tables -->
+<div class="grid">
+    <!-- Category Performance -->
+    <div class="chart-container">
+        <h3 class="chart-title">📂 Top Categories</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th style="text-align: right;">Views</th>
+                    <th style="text-align: right;">Likes</th>
+                    <th style="text-align: right;">Comments</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in category_analytics %}
+                <tr>
+                    <td>{{ cat.category }}</td>
+                    <td style="text-align: right;">{{ cat.views }}</td>
+                    <td style="text-align: right;">{{ cat.likes }}</td>
+                    <td style="text-align: right;">{{ cat.comments }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Top Posts -->
+    <div class="chart-container">
+        <h3 class="chart-title">🔥 Top Posts</h3>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for post in top_posts %}
+            <div style="padding: 1rem; background: rgba(99, 102, 241, 0.1); border-left: 3px solid var(--primary); border-radius: 6px;">
+                <div style="font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary);">{{ post.title }}</div>
+                <div style="display: flex; gap: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+                    <span><i class="fas fa-eye"></i> {{ post.views_count }}</span>
+                    <span><i class="fas fa-heart"></i> {{ post.likes_count }}</span>
+                    <span><i class="fas fa-comment"></i> {{ post.comments_count }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <div style="padding: 2rem; text-align: center; color: var(--text-secondary);">
+                <p>No posts yet</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+const chartDefaults = {
+    font: {
+        family: "Arial, sans-serif",
+        size: 12,
+        color: 'rgba(203, 213, 225, 0.8)'
+    }
+};
+Chart.defaults.color = 'rgba(203, 213, 225, 0.6)';
+
+//  Views Chart
+const viewsCtx = document.getElementById('viewsChart').getContext('2d');
+new Chart(viewsCtx, {
+    type: 'line',
+    data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+            label: 'Views',
+            data: [120, 190, 150, 220, 280, 240, 300],
+            borderColor: '#6366f1',
+            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: '#6366f1',
+            pointRadius: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(51, 65, 85, 0.3)' }
+            },
+            x: {
+                grid: { display: false }
+            }
+        }
+    }
+});
+
+// Engagement Chart
+const engagementCtx = document.getElementById('engagementChart').getContext('2d');
+new Chart(engagementCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Views', 'Likes', 'Comments'],
+        datasets: [{
+            data: [{{ analytics.total_views }}, {{ analytics.total_likes }}, {{ analytics.total_comments }}],
+            backgroundColor: [
+                '#6366f1',
+                '#ec4899',
+                '#10b981'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { padding: 20 }
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}
 
 <!-- Charts -->
 <div class="grid grid-2" style="margin-bottom: 3rem;">
@@ -190,4 +338,4 @@ const engagementChart = new Chart(engagementCtx, {
     }
 });
 </script>
-{% endblock %}
+
