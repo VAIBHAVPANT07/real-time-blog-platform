@@ -455,9 +455,9 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) file for
 
 ## 👨‍💻 Author
 
-**Your Name**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- Email: your.email@example.com
+**Vaibhav Pant**
+- GitHub: [VAIBHAVPANT07]
+- Email: vaibhavpant24@gmail.com
 
 ## 🙏 Acknowledgments
 
